@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_home_msop_primary
+    config:
+      materialized: ephemeral
+
+    tests:
+      - freshness_test:
+          field: incident_yrmo
+          error_threshold: 60
+          datepart: day

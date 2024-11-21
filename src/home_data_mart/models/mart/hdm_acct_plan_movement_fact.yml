@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: hdm_acct_plan_movement_fact
+    config:
+      materialized: table
+    description: "Fact Table for Customer Plan Movement"
+    docs:
+      node_color: "orange"

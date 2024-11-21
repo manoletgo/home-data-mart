@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: ref_home_acct_activation
+    config:
+      materialized: table
+    description: "Reference for Acct Activation."
+    docs:
+      node_color: "brown"
+
+    columns:
+      - name: icmsaccountnumber
+        data_tests:
+          - not_null
+          - unique

@@ -1,0 +1,6 @@
+version: 2
+
+models:
+  - name: int_home_bill_invoice
+    config:
+      materialized: table

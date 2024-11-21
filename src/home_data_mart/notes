@@ -1,0 +1,46 @@
+rye init
+    - auto-generated pyproject.toml file
+    - included dbt packages in the .toml file
+
+rye sync
+    - installs the packages and dependencies specified in .toml file
+
+. .venv/bin/activate
+    - activates the environment rye created
+
+deactivate
+    - deactivates the env
+
+rye run <commands>
+    - runs the commands using the env
+
+Setting up DBT
+
+create profiles.yml file in src directory
+
+in src directory, run command:
+    dbt init dbt_test --profile dbt_test_profile
+
+export env vars in src/.env
+    . src/.env
+
+test db connection:
+    python main.py debug
+
+    or
+
+    manually export env vars
+    dbt debug
+
+to generate and serve docs:
+1. python main.py docs generate
+2. python main.py docs serve --port 8080 --host 127.0.0.1
+
+to run full refresh:
+1. python main.py run --full-refresh
+
+to check source freshness:
+1. python main.py source freshness
+
+to test:
+1. python main.py test

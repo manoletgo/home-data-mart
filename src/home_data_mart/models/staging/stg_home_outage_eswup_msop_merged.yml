@@ -1,0 +1,6 @@
+version: 2
+
+models:
+  - name: stg_home_outage_eswup_msop_merged
+    config:
+      materialized: table

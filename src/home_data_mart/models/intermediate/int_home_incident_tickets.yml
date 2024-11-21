@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: int_home_incident_tickets
+    config:
+      materialized: table
+      #partition_by: RANGE_N(incident_ticket_start_dt BETWEEN DATE '2023-01-01' AND DATE '2025-12-31' EACH INTERVAL '1' MONTH)
+      #index: PRIMARY INDEX(account_number)
+
+    columns:
+      - name: incident_ticket_duration
+        data_tests:
+          - not_null

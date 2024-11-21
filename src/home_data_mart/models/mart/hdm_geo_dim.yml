@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: hdm_geo_dim
+    config:
+      materialized: table
+    description: "Dimension / Measures on Geographical Locations"
+    docs:
+      node_color: "orange"

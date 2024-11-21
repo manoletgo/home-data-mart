@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_home_outage_cxsurv_eswup_sdm_ticket_mapping
+    config:
+      materialized: ephemeral
+
+    tests:
+      - freshness_test:
+          field: advisory_yrmo
+          error_threshold: 60
+          datepart: day

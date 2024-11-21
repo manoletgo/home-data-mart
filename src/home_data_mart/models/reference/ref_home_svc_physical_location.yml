@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: ref_home_svc_physical_location
+    config:
+      materialized: table
+
+    description: "Reference for Acct Physical Location."
+    docs:
+      node_color: "brown"
+    
+    columns:
+      - name: icmsaccountnumber
+        data_tests:
+          - not_null
+          - unique

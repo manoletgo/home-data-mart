@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: ml_home_subscriptions
+    config:
+      materialized: table
+    
+    description: "Customer Features on Plan and Add-on Subscriptions"
+    docs:
+      node_color: "violet"
+    data_tests:
+      - row_count_match:
+          compare_model: "ml_home_subs_framework"

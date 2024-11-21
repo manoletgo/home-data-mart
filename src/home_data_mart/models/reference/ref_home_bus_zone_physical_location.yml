@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: ref_home_bus_zone_physical_location
+    config:
+      materialized: table
+    description: "Business Zone to Barangay Mapping Reference."
+    docs:
+      node_color: "brown"

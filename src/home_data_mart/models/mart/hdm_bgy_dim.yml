@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: hdm_bgy_dim
+    config:
+      materialized: table
+    description: "Measures on Barangays"
+    docs:
+      node_color: "orange"

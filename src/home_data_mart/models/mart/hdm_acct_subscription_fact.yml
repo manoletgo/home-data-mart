@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: hdm_acct_subscription_fact
+    config:
+      materialized: table
+    description: "Fact Table for Customer Subscription"
+    docs:
+      node_color: "orange"

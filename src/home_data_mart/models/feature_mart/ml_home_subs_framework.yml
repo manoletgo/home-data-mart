@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: ml_home_subs_framework
+    config:
+      materialized: table
+    description: "Temporal Framework for ML Features."
+    docs:
+      node_color: "violet"

@@ -1,0 +1,8 @@
+version: 2
+
+seeds:
+  - name: seed_outage_categories
+    description: Reference Table for Outage Categories
+  - name: seed_incident_categories
+    description: Reference Tanle for Incident Categories
+    #should be indexed on incident_category - otherwise it will cause some performance issues

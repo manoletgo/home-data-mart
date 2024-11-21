@@ -1,0 +1,6 @@
+version: 2
+
+models:
+  - name: int_home_clarity_closed_so
+    config:
+      materialized: table

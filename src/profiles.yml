@@ -1,0 +1,15 @@
+home_data_mart_profile:
+  target: dev
+  config:
+    send_anonymous_usage_stats: False
+  
+  outputs:
+    dev:
+      type: teradata
+      server: "{{ env_var('DBT_HOST') }}"
+      schema: pldt_temp
+      username: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      tmode: ANSI
+      threads: 6
+      query_band: "requester=dbt-test-dev;"

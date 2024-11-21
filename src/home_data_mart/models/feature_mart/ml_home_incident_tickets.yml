@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: ml_home_incident_tickets
+    config: 
+      materialized: table
+    description: "Customer Features on Incident Tickets."
+    docs:
+      node_color: "violet"
+    data_tests:
+      - row_count_match:
+          compare_model: "ml_home_subs_framework"

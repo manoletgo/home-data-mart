@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: ref_home_svc_telephone_number
+    config:
+      materialized: table
+
+    description: "Reference for Acct Telephone Number."
+    docs:
+      node_color: "brown"

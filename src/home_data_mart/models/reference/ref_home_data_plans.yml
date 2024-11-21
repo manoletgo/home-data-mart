@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: ref_home_data_plans
+    config:
+      materialized: table
+    description: "Wired Data Plans Reference."
+    docs:
+      node_color: "brown"

@@ -1,0 +1,33 @@
+# python generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# venv
+.venv
+
+target/
+!target/manifest.json
+
+dbt_packages/
+logs/
+
+*.tar.gz
+*.tar
+
+.env
+*.ipynb
+.user.yml
+nohup.out
+requirements-dev.lock
+
+# Ignore all files in the credentials folder
+credentials/*
+
+# Except .gitkeep
+!credentials/.gitkeep
+
+*.properties

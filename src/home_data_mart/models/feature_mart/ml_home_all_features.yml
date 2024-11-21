@@ -1,0 +1,6 @@
+version: 2
+
+models:
+  - name: ml_home_all_features
+    config:
+      materialized: table

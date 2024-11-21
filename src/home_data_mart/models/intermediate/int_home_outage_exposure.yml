@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_home_outage_exposure
+    config:
+      materialized: table
+
+    columns:
+      - name: total_outage_hours
+        data_tests:
+          - not_null

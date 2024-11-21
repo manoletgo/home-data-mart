@@ -1,0 +1,99 @@
+version: 2
+
+sources:
+  - name: pldt_base
+    database: pldt_base
+    schema: pldt_base
+    tables:
+      - name: home_kenan_service_snapshot
+        loaded_at_field: "CAST(svc_activedate AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+
+      - name: kenan_clarity_service_id_map
+        loaded_at_field: "CAST(load_date AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+
+      - name: home_bill_invoice
+        loaded_at_field: "CAST(statement_date AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+
+      - name: home_clarity_closed_so
+        loaded_at_field: "CAST(sero_statusdate AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+
+      - name: home_bill_payment
+        loaded_at_field: "CAST(statement_date AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+      
+      - name: home_closed_tickets
+        loaded_at_field: "CAST(prom_reported AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+      
+      - name: home_eaaa_usage
+        loaded_at_field: "CAST(report_mo AS timestamp)"
+        freshness:
+          warn_after:
+            count: 59
+            period: day
+      
+      - name: rce_home_outage_cxsurv_eswup
+        loaded_at_field: "CAST(txn_dt AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+      
+      - name: home_billed_rev
+        loaded_at_field: "CAST(statement_date AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+      
+      - name: campaign_ssopr_posted_modify
+        loaded_at_field: "CAST(so_create_dt AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+
+  - name: pldt_temp
+    database: pldt_temp
+    schema: pldt_temp
+    tables:
+      - name: rce_home_kenan_customer_snapshot_stg
+        freshness:
+
+      - name: rce_home_outage_cxsurv_eswup_masterfile_stg
+        freshness:
+        
+      - name: home_outage_cxsurv_eswup_sdm_ticket_mapping
+        freshness:
+
+      - name: home_msop_primary
+        freshness:
+
+      - name: home_msop_secondary
+        freshness:
+
+      - name: pldt_home_qos_zone_stats
+        freshness:
+

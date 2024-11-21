@@ -1,0 +1,6 @@
+version: 2
+
+models:
+  - name: stg_home_svc_physical_location
+    config:
+      materialized: ephemeral

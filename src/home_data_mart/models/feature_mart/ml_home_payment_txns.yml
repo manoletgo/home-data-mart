@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: ml_home_payment_txns
+    config:
+      materialized: table
+    description: "Customer Features on Payment Txns."
+    docs:
+      node_color: "violet"
+    data_tests:
+      - row_count_match:
+          compare_model: "ml_home_subs_framework"

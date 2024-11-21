@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_home_outage_cxsurv_eswup_masterfile
+    config:
+      materialized: ephemeral
+
+    tests:
+      - freshness_test:
+          field: actual_downtime
+          error_threshold: 30
+          datepart: day

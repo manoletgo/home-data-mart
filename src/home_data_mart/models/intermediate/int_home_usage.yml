@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_home_usage
+    config:
+      materialized: table
+    #columns:
+      #- name: service_count
+        #data_tests:
+        #  - dbt_utils.accepted_range:
+        #      max_value: 1
