@@ -34,3 +34,4 @@ select account_no, advisory_no2, txn_dt, actual_downtime
 from outage_account_map_data a
 left join outage_stg_data b
 on a.advisory_no2 = b.cx_advisory_ref
+where type_of_outage <> 'PLANNED' -- removing planned outages for debugging purposes (no signals getting from QOS)

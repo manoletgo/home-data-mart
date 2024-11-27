@@ -65,11 +65,22 @@ zone_feature_data as (
     ) a
     group by 1, 2
 ),
+zone_agg_data as (
+	select statement_mo
+	, median(zone_install_rate) as zone_install_rate
+    , median(zone_churn_rate) as zone_churn_rate
+    , median(zone_home_share) as zone_home_share
+    , median(zone_converge_share) as zone_converge_share
+    , median(zone_globe_share) as zone_globe_share
+    , median(zone_feis) as zone_feis
+	from zone_feature_data
+	group by 1
+),
 brgy_feature_data as (
     select external_id
     , statement_mo
-    , avg(first_billing_rate) as brgy_first_billing_rate
-    , avg(last_billing_rate) as brgy_last_billing_rate
+    , avg(first_billing_rate) as brgy_install_rate
+    , avg(last_billing_rate) as brgy_churn_rate
     , sum(brgy_subs_count) as brgy_subs_count
     , sum(brgy_home_share) as brgy_home_share
     , sum(brgy_converge_share) as brgy_converge_share
@@ -100,22 +111,34 @@ brgy_feature_data as (
         and a.pa_province = c.pa_province
     ) a
     group by 1, 2
+),
+brgy_agg_data as (
+	select statement_mo
+	, median(brgy_install_rate) as brgy_install_rate
+    , median(brgy_churn_rate) as brgy_churn_rate
+    , median(brgy_subs_count) as brgy_subs_count
+    , median(brgy_home_share) as brgy_home_share
+    , median(brgy_converge_share) as brgy_converge_share
+    , median(brgy_globe_share) as brgy_globe_share
+    , median(brgy_feis) as brgy_feis
+	from brgy_feature_data
+	group by 1
 )
 select a.external_id
 , a.statement_mo
-, zone_install_rate
-, zone_churn_rate
-, zone_home_share
-, zone_converge_share
-, zone_globe_share
-, zone_feis
-, brgy_first_billing_rate
-, brgy_last_billing_rate
-, brgy_subs_count
-, brgy_home_share
-, brgy_converge_share
-, brgy_globe_share
-, brgy_feis
+, coalesce(b.zone_install_rate, d.zone_install_rate) as zone_install_rate
+, coalesce(b.zone_churn_rate, d.zone_churn_rate) as zone_churn_rate
+, coalesce(b.zone_home_share, d.zone_home_share) as zone_home_share
+, coalesce(b.zone_converge_share, d.zone_converge_share) as zone_converge_share
+, coalesce(b.zone_globe_share, d.zone_globe_share) as zone_globe_share
+, coalesce(b.zone_feis, d.zone_feis) as zone_feis
+, coalesce(c.brgy_install_rate, e.brgy_install_rate) as brgy_install_rate
+, coalesce(c.brgy_churn_rate, e.brgy_churn_rate) as brgy_churn_rate
+, coalesce(c.brgy_subs_count, e.brgy_subs_count) as brgy_subs_count
+, coalesce(c.brgy_home_share, e.brgy_home_share) as brgy_home_share
+, coalesce(c.brgy_converge_share, e.brgy_converge_share) as brgy_converge_share
+, coalesce(c.brgy_globe_share, e.brgy_globe_share) as brgy_globe_share
+, coalesce(c.brgy_feis, e.brgy_feis) as brgy_feis
 from framework_data a
 left join zone_feature_data b
 on a.external_id = b.external_id
@@ -123,4 +146,8 @@ and a.statement_mo = b.statement_mo
 left join brgy_feature_data c
 on a.external_id = c.external_id
 and a.statement_mo = c.statement_mo
+left join zone_agg_data d
+on a.statement_mo = d.statement_mo
+left join brgy_agg_data e
+on a.statement_mo = e.statement_mo
 

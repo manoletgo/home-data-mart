@@ -1,8 +1,8 @@
-{% set feature_window_days = get_feature_window_days() %}
+{% set feature_window_months = get_feature_window_months() %}
 {% set feature_start = get_feature_start_month() %}
 {% set feature_end = get_feature_end_month() %}
 {% do log("INFO: Feature Months set between " ~ feature_start ~ " and " ~ feature_end, info=True) %}
-{% do log("INFO: Feature Window Days set to " ~ feature_window_days, info=True) %}
+{% do log("INFO: Feature Window Months set to " ~ feature_window_months, info=True) %}
 
 with min_max_statement_mo_ref as (
     select min(statement_mo) as min_statement_mo
@@ -11,7 +11,7 @@ with min_max_statement_mo_ref as (
 ),
 framework_data as (
     select external_id, statement_start, statement_end
-    , statement_mo - {{ feature_window_days }} as cutoff_start
+    , statement_mo - interval '{{ feature_window_months }}' month as cutoff_start
     --, statement_start as cutoff_end
     , ADD_MONTHS(statement_mo, 1) - INTERVAL '1' day as cutoff_end
     , statement_mo

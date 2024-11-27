@@ -97,3 +97,6 @@ sources:
       - name: pldt_home_qos_zone_stats
         freshness:
 
+      - name: ml_home_qos_exposure_features_temp
+        freshness:
+

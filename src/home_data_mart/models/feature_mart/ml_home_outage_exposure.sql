@@ -11,8 +11,8 @@ select external_id, statement_mo
 {% for out_typ in outage_types %}
 {% set col_name = out_typ.lower()|replace(' ', '_')|replace('-', '_')|replace('/', '_') %}
 , SUM(case 
-    when outage_category = '{{ out_typ }}' 
-    then total_outage_hours else 0 end) as out_{{ col_name }}_hrs
+	when outage_category = '{{ out_typ }}' 
+	then total_outage_hours else 0 end) as out_{{ col_name }}_hrs
 {% endfor %}
 , sum(case when outage_category is null then coalesce(total_outage_hours, 0) else 0 end) as out_unknown_issues_hrs
 , coalesce(sum(total_outage_hours), 0) as out_total_outage_hours
@@ -25,4 +25,3 @@ on a.external_id = cast(account_no as bigint)
 and a.cutoff_start <= b.txn_dt
 and a.cutoff_end >= b.txn_dt
 group by 1, 2
-

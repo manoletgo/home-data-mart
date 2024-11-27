@@ -1,0 +1,6 @@
+version: 2
+
+models:
+  - name: ml_home_qos_exposure_temp
+    config:
+      materialized: table

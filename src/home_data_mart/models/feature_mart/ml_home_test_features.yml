@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: ml_home_test_features
+    config: 
+      materialized: table
+    description: "Customer Test Features - One Month's Full Subs Base"
+    docs:
+      node_color: "violet"
+    columns:
+      - name: external_id
+        data_tests:
+          - unique
+          - not_null
