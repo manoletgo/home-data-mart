@@ -1,6 +1,7 @@
 select a.external_id
 , a.statement_mo
 --, b.statement_mo as b_statement_mo
+, b.wired_data_plan
 , coalesce(avg(b.billed_charges) over (partition by a.external_id), 0) as avg_billed_charges
 , coalesce(b.voice_plan, 0) as voice_plan 
 , coalesce(b.is_wdp_bundled, 0) as is_wdp_bundled 
@@ -13,6 +14,7 @@ from
 left join
     (select accountnumber
     , statement_mo
+    , wired_data_plan
     , voice_plan
     , is_wdp_bundled
     , vas

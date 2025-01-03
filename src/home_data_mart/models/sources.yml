@@ -5,6 +5,13 @@ sources:
     database: pldt_base
     schema: pldt_base
     tables:
+      - name: home_kenan_customer_snapshot
+        loaded_at_field: "CAST(date_active AS timestamp)"
+        freshness:
+          warn_after:
+            count: 30
+            period: day
+
       - name: home_kenan_service_snapshot
         loaded_at_field: "CAST(svc_activedate AS timestamp)"
         freshness:
@@ -79,9 +86,6 @@ sources:
     database: pldt_temp
     schema: pldt_temp
     tables:
-      - name: rce_home_kenan_customer_snapshot_stg
-        freshness:
-
       - name: rce_home_outage_cxsurv_eswup_masterfile_stg
         freshness:
         

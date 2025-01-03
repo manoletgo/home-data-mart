@@ -27,6 +27,12 @@ select external_id, statement_mo
 , coalesce(count(incident_ticket_duration), 0) as tkt_lm_frequency
 , coalesce(avg(incident_ticket_duration), 0) as tkt_lm_avg_hours
 , coalesce(max(incident_ticket_duration), 0) as tkt_lm_max_hours
+, coalesce(sum(case when last_prom_pcat_name = 'LAST MILE' then incident_ticket_duration else 0 end), 0) as tkt_lm_out_duration
+, coalesce(sum(case when last_prom_pcat_name = 'LAST MILE - INSIDE' then incident_ticket_duration else 0 end), 0) as tkt_lm_in_duration
+, coalesce(sum(case when last_prom_pcat_name = 'LAST MILE' then 1 else 0 end), 0) as tkt_lm_out_frequency
+, coalesce(sum(case when last_prom_pcat_name = 'LAST MILE - INSIDE' then 1 else 0 end), 0) as tkt_lm_in_frequency
+, coalesce(avg(case when last_prom_pcat_name = 'LAST MILE' then incident_ticket_duration else null end), 0) as tkt_lm_out_avg_hours
+, coalesce(avg(case when last_prom_pcat_name = 'LAST MILE - INSIDE' then incident_ticket_duration else null end), 0) as tkt_lm_in_avg_hours
 from {{ ref('ml_home_subs_framework') }} a
 left join incident_tickets_stg_data b
 on a.external_id = account_number

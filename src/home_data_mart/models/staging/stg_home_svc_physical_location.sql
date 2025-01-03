@@ -19,5 +19,8 @@ left join
     from {{ source('pldt_base','home_kenan_service_snapshot') }}
     where pa_barangay <> ''
     and service_type in ('PLDT-Group: Main Services', 'PLDT-Group: DSL')
-    qualify row_number() over (partition by icmsaccountnumber order by service_type desc)=1) b
+    qualify row_number() over (partition by icmsaccountnumber order by service_type, svc_disconnectdate desc nulls first)=1) b
+    -- row number = 1 means that physical location to be used is data (ie DSL) and active service (disconnect date is null)
+    -- as they are first in order of precedence
+    --qualify row_number() over (partition by icmsaccountnumber order by service_type desc, svc_disconnectdate)=1) b
 on a.icmsaccountnumber = b.icmsaccountnumber

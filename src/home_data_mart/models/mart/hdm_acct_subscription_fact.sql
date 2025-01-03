@@ -17,12 +17,14 @@ output_data as (
     select a.accountnumber, a.statement_mo, a.wired_data_plan, a.voice_plan 
     , case when vas_rate >= 0.7 then 1 else 0 end as is_wdp_bundled
     , c.vas
+    , c.vas_cignal
+    , c.vas_cignal_ftth
     , a.billed_charges
     from {{ ref('stg_home_acct_wdp') }} a
     left join wdp_bundle_ref b
     on a.wired_data_plan = b.wired_data_plan
     left join (
-        select accountnumber, statement_mo, vas 
+        select accountnumber, statement_mo, vas, vas_cignal_ftth, vas_cignal 
         from {{ ref('stg_home_acct_vas') }}
     ) c
     on a.accountnumber = c.accountnumber

@@ -14,9 +14,52 @@ fallout_subs_base as (
     from {{ ref('int_home_bill_invoice') }} a
     where first_billing = 1
     and statement_mo > (select min_statement_mo from min_statement_mo_ref)
+),
+activation_data as (
+    select coalesce(icmsaccountnumber, external_id) as icmsaccountnumber
+    , coalesce(a.activation_date, b.activation_date) as activation_date
+    from acct_stg_data a
+    full outer join fallout_subs_base b
+    on a.icmsaccountnumber = b.external_id
+),
+discon_data as (
+	select icmsaccountnumber
+	, sum(case when service_status <> 'Disconnected' then 1 else 0 end) as svc_cnt_not_discon
+	, max(svc_disconnectdate) as discon_date
+	from pldt_base.home_kenan_service_snapshot
+	group by 1
+),
+dsl_discon_data as (
+	select icmsaccountnumber
+	, count(*) as svc_count
+	, sum(case when service_status = 'Disconnected' then 1 else 0 end) as discon_svc_cnt
+	, min(svc_activedate) as activ_date
+	, max(svc_disconnectdate) as discon_date
+	from pldt_base.home_kenan_service_snapshot
+	where service_type = 'PLDT-Group: DSL'
+	group by 1
+),
+iptv_discon_data as (
+	select icmsaccountnumber
+	, count(*) as svc_count
+	, sum(case when service_status = 'Disconnected' then 1 else 0 end) as discon_svc_cnt
+	, min(svc_activedate) as activ_date
+	, max(svc_disconnectdate) as discon_date
+	from pldt_base.home_kenan_service_snapshot
+	where service_type = 'PLDT-IP TV'
+	group by 1
 )
-select coalesce(icmsaccountnumber, external_id) as icmsaccountnumber
-, coalesce(a.activation_date, b.activation_date) as activation_date
-from acct_stg_data a
-full outer join fallout_subs_base b
-on a.icmsaccountnumber = b.external_id
+select a.icmsaccountnumber
+, a.activation_date
+, c.activ_date as data_activ_date
+, d.activ_date as iptv_activ_date
+, case when b.svc_cnt_not_discon = 0 then b.discon_date else null end as acct_discon_date
+, case when c.svc_count = c.discon_svc_cnt then c.discon_date else null end as data_discon_date
+, case when d.svc_count = d.discon_svc_cnt then d.discon_date else null end as iptv_discon_date
+from activation_data a
+left join discon_data b
+on a.icmsaccountnumber = b.icmsaccountnumber
+left join dsl_discon_data c
+on a.icmsaccountnumber = c.icmsaccountnumber
+left join iptv_discon_data d
+on a.icmsaccountnumber = d.icmsaccountnumber

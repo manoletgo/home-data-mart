@@ -52,6 +52,7 @@ select a.external_id
 , {{ get_filtered_columns('ml_home_outage_exposure_extended', ['external_id', 'statement_mo']) | trim }}
 , e.tkt_lm_duration + f.out_total_outage_hours as out_total_exposure_hrs
 , l.tkt_lm_duration_ext + m.out_total_outage_hours_ext as out_total_exposure_hrs_ext
+, {{ get_filtered_columns('ml_home_geo_last_mile_outbreak', ['external_id', 'statement_mo']) | trim }}
 , {{ get_filtered_columns('ml_home_qos_exposure_temp', ['external_id', 'statement_mo']) | trim }}
 from {{ ref('ml_home_subs_framework') }} a
 left join {{ ref('ml_home_clarity_so_events') }} b
@@ -93,4 +94,7 @@ and a.statement_mo = m.statement_mo
 left join {{ ref('ml_home_qos_exposure_temp') }} n
 on a.external_id = n.external_id
 and a.statement_mo = n.statement_mo
+left join {{ ref('ml_home_geo_last_mile_outbreak') }} o
+on a.external_id = o.external_id
+and a.statement_mo = o.statement_mo
 

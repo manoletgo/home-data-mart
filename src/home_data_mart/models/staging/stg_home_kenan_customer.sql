@@ -24,4 +24,4 @@ select cast(icmsaccountnumber as bigint) as icmsaccountnumber
 , account_status
 , customer_class
 , customer_subtype
-from {{ source('pldt_temp', 'rce_home_kenan_customer_snapshot_stg') }}
+from {{ source('pldt_base', 'home_kenan_customer_snapshot') }}
