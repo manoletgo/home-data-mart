@@ -45,6 +45,7 @@ to check source freshness:
 
 to test:
 1. python main.py test
+2. python main.py test --model <model_name>
 
 to debug macro:
 1. python main.py run-operation <macro_name> --args '{ "arg1": "value1", "arg2": "value2" }'
