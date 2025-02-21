@@ -15,7 +15,7 @@ with wdp_bundle_ref as ( ---- to determine if plan is bundled
 ),
 output_data as (
     select a.accountnumber, a.statement_mo, a.wired_data_plan, a.voice_plan 
-    , case when vas_rate >= 0.7 then 1 else 0 end as is_wdp_bundled
+    , case when vas_rate >= 0.7 or lower(a.wired_data_plan) like '%fiber plus%' then 1 else 0 end as is_wdp_bundled
     , c.vas
     , c.vas_cignal
     , c.vas_cignal_ftth

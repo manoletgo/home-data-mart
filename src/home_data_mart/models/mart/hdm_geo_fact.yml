@@ -4,7 +4,7 @@ models:
   - name: hdm_geo_fact
     config:
       materialized: table
-      partition_by: RANGE_N(statement_mo BETWEEN DATE '2023-01-01' AND DATE '2025-12-31' EACH INTERVAL '1' MONTH)
+      partition_by: RANGE_N(report_mo BETWEEN DATE '2023-01-01' AND DATE '2025-12-31' EACH INTERVAL '1' MONTH)
       index: PRIMARY INDEX(pa_province)
     description: "Fact Table for Geographic Locations"
     docs:

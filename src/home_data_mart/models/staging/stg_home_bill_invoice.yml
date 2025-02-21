@@ -3,4 +3,4 @@ version: 2
 models:
   - name: stg_home_bill_invoice
     config:
-      materialized: ephemeral
+      materialized: table

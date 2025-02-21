@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: ml_home_geohash_features
+    config:
+      materialized: table
+    description: "Features on Geohashes"
+    docs:
+      node_color: "violet"
