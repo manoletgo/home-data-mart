@@ -104,9 +104,12 @@ sources:
       - name: ml_home_qos_exposure_features_temp
         freshness:
 
-      - name: fsg_home_subs_base_status_20250206
+      - name: fsg_home_subs_base_status_20250306
         freshness:
 
       - name: ml_prepaid_geohash_profile
+        freshness:
+
+      - name: ml_prepaid_mobile_subs
         freshness:
 

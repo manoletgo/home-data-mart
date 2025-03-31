@@ -2,7 +2,7 @@ with wdp_bundle_ref as ( ---- to determine if plan is bundled
     select wired_data_plan, avg(vas) as vas_rate
     from
     (
-        select accountnumber, statement_mo, wired_data_plan, voice_plan 
+        select accountnumber, statement_mo, wired_data_plan, voice_plan
         from {{ ref('stg_home_acct_wdp') }}
     ) a
     left join (
@@ -15,6 +15,7 @@ with wdp_bundle_ref as ( ---- to determine if plan is bundled
 ),
 output_data as (
     select a.accountnumber, a.statement_mo, a.wired_data_plan, a.voice_plan 
+    , a.msf_plan
     , case when vas_rate >= 0.7 or lower(a.wired_data_plan) like '%fiber plus%' then 1 else 0 end as is_wdp_bundled
     , c.vas
     , c.vas_cignal

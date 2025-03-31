@@ -29,6 +29,7 @@ with billed_rev_stg_data as (
     , case when (lower(vas_subscription) like '%wifi%' or lower(component_jurisdiction) like '%mesh%') and not lower(vas_subscription) like '%pocket wifi%' then 1 else 0 end as vas_wifi_mesh 
     , case when lower(vas_subscription) like '%telpad%' then 1 else 0 end as vas_telpad 
     , case when lower(vas_subscription) like '%regine%' then 1 else 0 end as vas_regine
+    , case when lower(vas_subscription) like '%famcam%' or lower(vas_subscription) like '%eufycam%' then 1 else 0 end as vas_famcam
     from {{ source('pldt_base','home_billed_rev') }} a
     --where component_jurisdiction in (
     --'*Monthly Service Fee (Voice)'
@@ -58,6 +59,7 @@ data_out as (
     , case when sum(vas_wifi_mesh) > 0 then 1 else 0 end as vas_wifi_mesh
     , case when sum(vas_telpad) > 0 then 1 else 0 end as vas_telpad
     , case when sum(vas_regine) > 0 then 1 else 0 end as vas_regine
+    , case when sum(vas_famcam) > 0 then 1 else 0 end as vas_famcam
     from billed_rev_stg_data
     group by 1, 2
 )

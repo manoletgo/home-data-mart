@@ -26,6 +26,7 @@ framework_data as (
     , b.pa_barangay
     , b.pa_city
     , b.pa_province
+    , c.activation_date
     , a.beginning_balnc
     , a.billed_payments
     , a.missed_payment

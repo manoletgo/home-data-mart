@@ -32,6 +32,7 @@ select a.external_id
 , a.pa_barangay
 , a.pa_city
 , a.pa_province
+, a.activation_date
 , a.beginning_balnc
 , a.billed_payments
 , a.missed_payment
@@ -53,9 +54,11 @@ select a.external_id
 , e.tkt_lm_duration + f.out_total_outage_hours as out_total_exposure_hrs
 , l.tkt_lm_duration_ext + m.out_total_outage_hours_ext as out_total_exposure_hrs_ext
 , {{ get_filtered_columns('ml_home_geo_last_mile_outbreak', ['external_id', 'statement_mo']) | trim }}
-, {{ get_filtered_columns('ml_home_qos_exposure_temp', ['external_id', 'statement_mo']) | trim }}
+--, {{ get_filtered_columns('ml_home_qos_exposure_temp', ['external_id', 'statement_mo']) | trim }}
 , {{ get_filtered_columns('ml_home_geohash_features', ['external_id']) | trim }}
 , q.disconnect_mo
+, r.payment_type as mobile_payment_type
+, r.hst_ios
 from {{ ref('ml_home_subs_framework') }} a
 left join {{ ref('ml_home_clarity_so_events') }} b
 on a.external_id = b.external_id
@@ -93,13 +96,15 @@ and a.statement_mo = l.statement_mo
 left join {{ ref('ml_home_outage_exposure_extended') }} m
 on a.external_id = m.external_id
 and a.statement_mo = m.statement_mo
-left join {{ ref('ml_home_qos_exposure_temp') }} n
-on a.external_id = n.external_id
-and a.statement_mo = n.statement_mo
+--left join {{ ref('ml_home_qos_exposure_temp') }} n
+--on a.external_id = n.external_id
+--and a.statement_mo = n.statement_mo
 left join {{ ref('ml_home_geo_last_mile_outbreak') }} o
 on a.external_id = o.external_id
 and a.statement_mo = o.statement_mo
 left join {{ ref('ml_home_geohash_features') }} p
 on a.external_id = p.external_id
-left join (select icmsaccountnumber, disconnect_mo from {{ source('pldt_temp', 'fsg_home_subs_base_status_20250206') }}) q
+left join (select icmsaccountnumber, disconnect_mo from {{ source('pldt_temp', 'fsg_home_subs_base_status_20250306') }}) q
 on a.external_id = q.icmsaccountnumber
+left join (select accountnumber, payment_type, hst_ios from {{ source('pldt_temp', 'ml_prepaid_mobile_subs') }}) r
+on a.external_id = r.accountnumber
