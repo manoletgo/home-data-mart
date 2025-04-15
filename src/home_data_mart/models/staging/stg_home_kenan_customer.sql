@@ -31,5 +31,5 @@ select cast(accountnumber as bigint) as icmsaccountnumber
 , customer_class
 , customer_subtype
 from {{ source('pldt_base', 'home_kenan_customer_snapshot') }}
-where filedate = DATE '{{max_date}}'
+where filedate = DATE '2025-03-06' --'{{max_date}}'
 and accountnumber <> 0

@@ -13,6 +13,10 @@ with bill_invoice_stg_data as (
 ),
 lau_stats_ref_data as (
     select pa_city, pa_province
+    , home_share_q4_2024
+	, converge_share_q4_2024
+	, globe_share_q4_2024
+	, total_share_q4_2024
     , home_share_q2_2024
 	, converge_share_q2_2024
 	, globe_share_q2_2024
@@ -55,13 +59,16 @@ output_data as (
     , a.last_billing_count
     , case when a.report_mo <= DATE '2023-06-01' then home_share_q2_2023
             when a.report_mo <= DATE '2023-12-01' then home_share_q4_2023
-            else home_share_q2_2024 end as home_share
+            when a.report_mo <= DATE '2024-06-01' then home_share_q2_2024
+            else home_share_q4_2024 end as home_share
     , case when a.report_mo <= DATE '2023-06-01' then converge_share_q2_2023
             when a.report_mo <= DATE '2023-12-01' then converge_share_q4_2023
-            else converge_share_q2_2024 end as converge_share
+            when a.report_mo <= DATE '2024-06-01' then converge_share_q2_2024
+            else converge_share_q4_2024 end as converge_share
     , case when a.report_mo <= DATE '2023-06-01' then globe_share_q2_2023
             when a.report_mo <= DATE '2023-12-01' then globe_share_q4_2023
-            else globe_share_q2_2024 end as globe_share
+            when a.report_mo <= DATE '2024-06-01' then globe_share_q2_2024
+            else globe_share_q4_2024 end as globe_share
     , feis_2023 as feis
     from aggregated_data a
     left join lau_stats_ref_data b

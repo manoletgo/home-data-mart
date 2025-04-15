@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: stg_home_kenan_service
+    config:
+      materialized: ephemeral
+
+    tests:
+      - freshness_test:
+          field: svc_activedate
+          error_threshold: 30
+          datepart: day
+
+    columns:
+      - name: icmsaccountnumber
+        data_tests:
+          - not_null
+          - unique

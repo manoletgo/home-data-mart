@@ -59,6 +59,10 @@ select a.external_id
 , q.disconnect_mo
 , r.payment_type as mobile_payment_type
 , r.hst_ios
+, s.slope_pldt
+, s.slope_glob
+, s.slope_conv
+, s.market_equilibrium
 from {{ ref('ml_home_subs_framework') }} a
 left join {{ ref('ml_home_clarity_so_events') }} b
 on a.external_id = b.external_id
@@ -108,3 +112,6 @@ left join (select icmsaccountnumber, disconnect_mo from {{ source('pldt_temp', '
 on a.external_id = q.icmsaccountnumber
 left join (select accountnumber, payment_type, hst_ios from {{ source('pldt_temp', 'ml_prepaid_mobile_subs') }}) r
 on a.external_id = r.accountnumber
+left join {{ ref('ml_home_geo_trends') }} s
+on a.external_id = s.external_id
+and a.statement_mo = s.statement_mo
