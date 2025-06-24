@@ -3,7 +3,7 @@ version: 2
 models:
   - name: stg_home_kenan_service
     config:
-      materialized: ephemeral
+      materialized: table
 
     tests:
       - freshness_test:

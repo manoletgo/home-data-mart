@@ -1,12 +1,12 @@
 with positive_data as (
     select * 
     from {{ ref('ml_home_all_features') }}
-    where is_churned_after_5mo = 1
-    and is_churned_after_4mo = 0 
+    where is_churned_after_4mo = 1
+    --and is_churned_after_4mo = 0 
     and is_churned_after_3mo = 0 
     and is_churned_after_1mo = 0 
     and is_churned_after_2mo = 0
-    and statement_mo < DATE '2024-09-01'
+    and statement_mo < DATE '2024-10-01'
     and months_between(disconnect_mo, statement_mo) between 3 and 6
 ),
 negative_data as (
@@ -16,12 +16,12 @@ negative_data as (
         select a.*
         , random(1, 10000) as rn
         from pldt_temp.ml_home_all_features a
-        where is_churned_after_5mo = 0
-        and is_churned_after_4mo = 0 
+        where is_churned_after_4mo = 0
+        --and is_churned_after_4mo = 0 
         and is_churned_after_3mo = 0 
         and is_churned_after_1mo = 0 
         and is_churned_after_2mo = 0
-        and statement_mo < DATE '2024-09-01'
+        and statement_mo < DATE '2024-10-01'
         and (months_between(disconnect_mo, statement_mo) > 6 or disconnect_mo is null)
     ) a
 	qualify row_number() over (partition by external_id order by rn) = 1) a

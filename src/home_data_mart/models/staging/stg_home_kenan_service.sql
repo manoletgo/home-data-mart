@@ -1,35 +1,83 @@
 {% set table_schema = "pldt_base" %}
-{% set table_name = "home_kenan_customer_snapshot" %}
-{% set date_field = "filedate" %}
+{% set table_name = "home_kenan_service_snapshot" %}
+{% set date_field = "load_date" %}
 {% set max_date = get_max_date((table_schema, table_name), date_field, 'source') %}
 
-select cast(accountnumber as bigint) as icmsaccountnumber
-, kenancustomernumber
-, lastname
-, firstname
-, middlename
-, cellularphone
-, billingaddress1
-, billingaddress2
-, billingaddress3
-, bill_city
-, date_create as activation_date
--- , case when REGEXP_SIMILAR(SUBSTRING(date_create FROM 1 FOR 1), '[0-9]') = 1
--- 		then 
--- 			TO_CHAR( 
--- 			CAST(                                 
--- 			   substring(date_create from 1 for 7) ||                                                                                                                 
--- 			   case when cast(substring(date_create from 8 for 2) as int) <= 24                                                                                           
--- 			    then '20' || substring(date_create from 8 for 2)                                                                                                      
--- 			    else '19' || substring(date_create from 8 for 2)                                                                                                      
--- 			    end                                 
--- 			   AS DATE FORMAT 'DD-MMM-YYYY')                                                
--- 			   , 'YYYY-MM-DD')
--- 		else null
--- 		end as activation_date
-, account_status
-, customer_class
-, customer_subtype
-from {{ source('pldt_base', 'home_kenan_service_snapshot') }}
-where filedate = DATE '{{max_date}}'
-and accountnumber <> 0
+with raw_data as (
+    select a.*
+    , b.geohash
+    from
+    (select icmsaccountnumber
+    , telephonenumber as service_id
+    , physical_address
+    , pa_barangay
+    , pa_city
+    , pa_province
+    , trunc(svc_activedate, 'month') as activation_mo
+    , trunc(svc_disconnectdate, 'month') as disconnect_mo
+    , service_status
+    , load_date
+    from {{ source('pldt_base', 'home_kenan_service_snapshot') }}
+    where load_date = '{{max_date}}') a
+    left join (
+        select physical_address, geohash 
+        from {{ source('pldt_temp','physical_address_geohash_202504') }}
+    ) b
+    on a.physical_address = b.physical_address
+),
+activation as (
+    select icmsaccountnumber
+    , service_id
+    , physical_address
+    , pa_barangay
+    , pa_city
+    , pa_province
+    , geohash
+    , trunc(activation_mo, 'month') as activation_mo 
+    , load_date
+    from raw_data
+    qualify row_number() over (partition by icmsaccountnumber, service_id order by activation_mo)=1
+),
+disconnection as (
+    select a.icmsaccountnumber
+    , a.svc_cnt
+    , coalesce(b.discon_svc_cnt, 0) as discon_svc_cnt
+    , b.disconnect_mo
+    from
+        (select icmsaccountnumber
+        , count(*) as svc_cnt
+        from raw_data
+        group by 1) a
+    left join 
+        (select icmsaccountnumber
+        , count(*) as discon_svc_cnt
+        , max(disconnect_mo) as disconnect_mo 
+        from raw_data
+        where disconnect_mo is not null
+        group by 1) b
+    on a.icmsaccountnumber = b.icmsaccountnumber
+),
+service_status as (
+    select icmsaccountnumber, service_status 
+    from raw_data
+    qualify row_number() over (partition by icmsaccountnumber order by service_status) = 1
+),
+service_data as (
+    select a.icmsaccountnumber
+    , a.physical_address
+    , a.pa_barangay
+    , a.pa_city
+    , a.pa_province
+    , a.geohash
+    , a.activation_mo
+    , c.service_status
+    , a.load_date
+    , case when b.svc_cnt = b.discon_svc_cnt then b.disconnect_mo end as disconnect_mo
+    from activation a
+    left join disconnection b
+    on a.icmsaccountnumber = b.icmsaccountnumber
+    left join service_status c
+    on a.icmsaccountnumber = c.icmsaccountnumber
+    
+)
+select * from service_data

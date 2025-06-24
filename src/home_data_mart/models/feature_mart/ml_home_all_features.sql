@@ -108,7 +108,7 @@ on a.external_id = o.external_id
 and a.statement_mo = o.statement_mo
 left join {{ ref('ml_home_geohash_features') }} p
 on a.external_id = p.external_id
-left join (select icmsaccountnumber, disconnect_mo from {{ source('pldt_temp', 'fsg_home_subs_base_status_20250306') }}) q
+left join (select icmsaccountnumber, disconnect_mo from {{ ref('stg_home_kenan_service') }}) q
 on a.external_id = q.icmsaccountnumber
 left join (select accountnumber, payment_type, hst_ios from {{ source('pldt_temp', 'ml_prepaid_mobile_subs') }}) r
 on a.external_id = r.accountnumber

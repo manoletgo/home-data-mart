@@ -81,6 +81,9 @@ sources:
           warn_after:
             count: 30
             period: day
+      
+      - name: home_closed_tickets_new
+        freshness:
 
   - name: pldt_temp
     database: pldt_temp
@@ -104,7 +107,7 @@ sources:
       - name: ml_home_qos_exposure_features_temp
         freshness:
 
-      - name: fsg_home_subs_base_status_20250306
+      - name: physical_address_geohash_202504
         freshness:
 
       - name: ml_prepaid_geohash_profile

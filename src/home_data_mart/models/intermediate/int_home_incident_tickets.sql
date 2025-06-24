@@ -2,12 +2,25 @@ with incident_stg_data as (
     select account_number
     , complaint_description
     , prom_reported as incident_ticket_start_dt
-    , prom_confirmed as incident_ticket_end_dt
-    , case when (prom_confirmed - prom_reported) = 0 then 12.0 else (prom_confirmed - prom_reported) * 24.0 end as incident_ticket_duration 
+    , prom_cleared as incident_ticket_end_dt
+    , case when (prom_cleared - prom_reported) = 0 then 12.0 else (prom_cleared - prom_reported) * 24.0 end as incident_ticket_duration 
     , worg_mapping, last_mile_tagging
     , case when outage_tagging <> '' then '1' else outage_tagging end as outage_tagging
     , last_prom_pcat_name, prom_prsc_name
     from {{ source('pldt_base', 'home_closed_tickets') }}
+    union all
+	select account_number
+	, compl_type as complaint_description
+	, prom_reported as incident_ticket_start_dt
+	, prom_cleared as incident_ticket_end_dt
+	, case when (prom_cleared - prom_reported) = 0 then 12.0 else (prom_cleared - prom_reported) * 24.0 end as incident_ticket_duration
+	, PROM_WORG_NAME
+	, case when 'LAST MILE' in PROM_PCAT_NAME then '1' else '0' end as last_mile_tagging
+	, case when 'OUTAGE' in PROM_PCAT_NAME then '1' else '0' end as outage_tagging
+	, PROM_PCAT_NAME as last_prom_pcat_name
+	, investigation1 || ' ; ' || investigation2 || ' ; ' || investigation3 || ' ; ' || investigation4 as prom_prsc_name 
+	from {{ source('pldt_base','home_closed_tickets_new') }} 
+	--where REGEXP_SIMILAR(trim(ACCOUNT_NO), '^[0-9]+$') = 1
 ),
 incident_ref_data as (
     select worg_mapping
