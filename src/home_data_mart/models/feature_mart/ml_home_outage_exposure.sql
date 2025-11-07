@@ -19,8 +19,11 @@ select external_id, statement_mo
 , coalesce(count(total_outage_hours), 0) as out_total_outage_frequency
 , coalesce(avg(total_outage_hours), 0) as out_avg_outage_hours
 , coalesce(max(total_outage_hours), 0) as out_max_outage_hours
+--, sum(case when typhoon_category <> 'Normal' then total_outage_hours else 0 end) as out_total_outage_hours_inclement
+--, sum(case when typhoon_category <> 'Normal' then 1 else 0 end) as out_total_outage_frequency_inclement
 from {{ ref('ml_home_subs_framework') }} a
 left join {{ ref('int_home_outage_exposure') }} b
+--left join {{ source('temp','temp_home_outage_exposure') }} b
 on a.external_id = cast(account_no as bigint)
 and a.cutoff_start <= b.txn_dt
 and a.cutoff_end >= b.txn_dt

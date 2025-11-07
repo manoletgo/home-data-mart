@@ -21,7 +21,7 @@ with raw_data as (
     where load_date = '{{max_date}}') a
     left join (
         select physical_address, geohash 
-        from {{ source('pldt_temp','physical_address_geohash_202504') }}
+        from {{ source('pldt_temp','physical_address_geohash') }}
     ) b
     on a.physical_address = b.physical_address
 ),
@@ -40,30 +40,37 @@ activation as (
 ),
 disconnection as (
     select a.icmsaccountnumber
+    , a.service_id
     , a.svc_cnt
     , coalesce(b.discon_svc_cnt, 0) as discon_svc_cnt
     , b.disconnect_mo
     from
         (select icmsaccountnumber
+        , service_id
         , count(*) as svc_cnt
         from raw_data
-        group by 1) a
+        group by 1, 2) a
     left join 
         (select icmsaccountnumber
+        , service_id
         , count(*) as discon_svc_cnt
         , max(disconnect_mo) as disconnect_mo 
         from raw_data
         where disconnect_mo is not null
-        group by 1) b
+        group by 1, 2) b
     on a.icmsaccountnumber = b.icmsaccountnumber
+    and a.service_id = b.service_id
 ),
 service_status as (
-    select icmsaccountnumber, service_status 
+    select icmsaccountnumber
+    , service_id
+    , service_status 
     from raw_data
-    qualify row_number() over (partition by icmsaccountnumber order by service_status) = 1
+    qualify row_number() over (partition by icmsaccountnumber, service_id order by service_status) = 1
 ),
 service_data as (
     select a.icmsaccountnumber
+    , a.service_id
     , a.physical_address
     , a.pa_barangay
     , a.pa_city
@@ -76,8 +83,9 @@ service_data as (
     from activation a
     left join disconnection b
     on a.icmsaccountnumber = b.icmsaccountnumber
+    and a.service_id = b.service_id
     left join service_status c
     on a.icmsaccountnumber = c.icmsaccountnumber
-    
+    and a.service_id = c.service_id
 )
 select * from service_data

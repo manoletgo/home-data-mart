@@ -5,7 +5,9 @@ with billed_rev_stg_data as (
     or lower(component_jurisdiction) like '%device%'
     or lower(component_jurisdiction) like '%bundle%'
     or lower(component_jurisdiction) like '%unit%' then 1 else 0 end as msf_component
-    , case when lower(component_jurisdiction) like '%speedboost%' then 1 else 0 end as speedboost
+    , case when lower(component_jurisdiction) like '%speedboost%' 
+            or lower(component_jurisdiction) like '%speed add-on%'
+            then 1 else 0 end as speedboost
     , case when lower(component_jurisdiction) like '%mesh%' then 1 else 0 end as mesh
     , case when lower(component_jurisdiction) like '%installation%' then 1 else 0 end as installation
     , case when lower(component_jurisdiction) like '%extension%' then 1 else 0 end as extension
@@ -26,7 +28,7 @@ with billed_rev_stg_data as (
     , case when lower(vas_subscription) = 'cignal' and lower(component_jurisdiction) like '%ftth%' then 1 else 0 end as vas_cignal_ftth
     , case when lower(vas_subscription) = 'cignal_ala_carte' then 1 else 0 end as vas_cignal_ala_carte
     , case when lower(vas_subscription) like '%call all%' then 1 else 0 end as vas_call_all 
-    , case when (lower(vas_subscription) like '%wifi%' or lower(component_jurisdiction) like '%mesh%') and not lower(vas_subscription) like '%pocket wifi%' then 1 else 0 end as vas_wifi_mesh 
+    , case when (lower(vas_subscription) like '%wifi%' or lower(component_jurisdiction) like '%mesh%') then 1 else 0 end as vas_wifi_mesh -- and not lower(vas_subscription) like '%pocket wifi%'
     , case when lower(vas_subscription) like '%telpad%' then 1 else 0 end as vas_telpad 
     , case when lower(vas_subscription) like '%regine%' then 1 else 0 end as vas_regine
     , case when lower(vas_subscription) like '%famcam%' or lower(vas_subscription) like '%eufycam%' then 1 else 0 end as vas_famcam

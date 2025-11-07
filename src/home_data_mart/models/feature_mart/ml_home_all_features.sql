@@ -63,6 +63,7 @@ select a.external_id
 , s.slope_glob
 , s.slope_conv
 , s.market_equilibrium
+, {{ get_filtered_columns('ml_home_congested_network', ['icmsaccountnumber', 'report_mo']) | trim }}
 from {{ ref('ml_home_subs_framework') }} a
 left join {{ ref('ml_home_clarity_so_events') }} b
 on a.external_id = b.external_id
@@ -108,10 +109,16 @@ on a.external_id = o.external_id
 and a.statement_mo = o.statement_mo
 left join {{ ref('ml_home_geohash_features') }} p
 on a.external_id = p.external_id
-left join (select icmsaccountnumber, disconnect_mo from {{ ref('stg_home_kenan_service') }}) q
+left join (
+        select icmsaccountnumber, disconnect_mo from {{ ref('stg_home_kenan_service') }}
+        qualify row_number() over (partition by icmsaccountnumber order by disconnect_mo desc nulls first)=1
+) q
 on a.external_id = q.icmsaccountnumber
 left join (select accountnumber, payment_type, hst_ios from {{ source('pldt_temp', 'ml_prepaid_mobile_subs') }}) r
 on a.external_id = r.accountnumber
 left join {{ ref('ml_home_geo_trends') }} s
 on a.external_id = s.external_id
 and a.statement_mo = s.statement_mo
+left join {{ ref('ml_home_congested_network') }} t
+on a.external_id = t.icmsaccountnumber
+and a.statement_mo = t.report_mo

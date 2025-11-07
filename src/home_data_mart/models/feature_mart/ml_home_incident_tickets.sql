@@ -7,6 +7,7 @@
 with incident_tickets_stg_data as (
     select *
     from {{ ref('int_home_incident_tickets') }}
+    --from {{ source('temp','temp_home_incident_tickets') }}
 )
 select external_id, statement_mo
 {% for comp_typ in complaint_types %}
@@ -17,6 +18,8 @@ select external_id, statement_mo
 {% endfor %}
 , coalesce(sum(incident_ticket_duration), 0) as tkt_inc_duration
 , coalesce(count(incident_ticket_duration), 0) as tkt_inc_frequency
+--, sum(case when typhoon_category <> 'Normal' then incident_ticket_duration else 0 end) as tkt_inc_duration_inclement
+--, sum(case when typhoon_category <> 'Normal' then 1 else 0 end) as tkt_inc_frequency_inclement
 from {{ ref('ml_home_subs_framework') }} a
 left join incident_tickets_stg_data b
 on a.external_id = account_number

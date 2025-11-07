@@ -7,7 +7,11 @@ select a.icmsaccountnumber as external_id, a.geohash
 , coalesce(b.mean_life_span_percentile_rank, c.mean_life_span_percentile_rank) as mean_life_span_percentile_rank
 , coalesce(b.affluent_residence_index, c.affluent_residence_index) as affluent_residence_index
 , coalesce(b.large_dense_commercial_index, c.large_dense_commercial_index) as large_dense_commercial_index
-from {{ ref('stg_home_kenan_service') }} a
+from (
+	select * from
+	{{ ref('stg_home_kenan_service') }}
+	qualify row_number() over (partition by icmsaccountnumber order by disconnect_mo desc nulls first)=1
+	) a
 left join (
 	select geohash
 	, home_churn_rate

@@ -67,15 +67,24 @@ outage_int3_data as (
 outage_category_ref as (
     select cause_of_outage, outage_category
     from {{ ref('seed_outage_categories') }}
+), 
+outage_eswup as (
+    select a.*
+    , case when lower(reason_for_outage) like '%auto%' and lower(reason_for_outage) like '%clear%' then 'Operational Errors and Miscellaneous'
+            when a.type_of_outage = 'PLANNED' then 'Maintenance and Planned Activities'
+            else coalesce(b.outage_category, c.outage_category)
+            end as outage_category
+    from outage_int3_data a
+    left join outage_category_ref b
+    on a.cause_of_outage_2 = b.cause_of_outage
+    left join outage_category_ref c
+    on a.reason_for_outage = c.cause_of_outage
+    qualify row_number() over (partition by cx_advisory_ref order by actual_downtime desc)=1
+),
+outage_cep as (
+    select * from {{ ref('stg_home_outage_events_cep') }}
 )
-select a.*
-, case when lower(reason_for_outage) like '%auto%' and lower(reason_for_outage) like '%clear%' then 'Operational Errors and Miscellaneous'
-        when a.type_of_outage = 'PLANNED' then 'Maintenance and Planned Activities'
-        else coalesce(b.outage_category, c.outage_category)
-        end as outage_category
-from outage_int3_data a
-left join outage_category_ref b
-on a.cause_of_outage_2 = b.cause_of_outage
-left join outage_category_ref c
-on a.reason_for_outage = c.cause_of_outage
-qualify row_number() over (partition by cx_advisory_ref order by actual_downtime desc)=1
+select * from outage_eswup
+union all
+select * from outage_cep
+

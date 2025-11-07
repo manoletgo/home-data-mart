@@ -1,6 +1,7 @@
 with billed_rev_stg_data as (
     select *
     from {{ source('pldt_base','home_billed_rev') }}
+    where trunc(statement_date, 'month') >= date '2023-07-01'
 )
 select a.accountnumber
 , trunc(a.statement_date, 'month') as statement_mo

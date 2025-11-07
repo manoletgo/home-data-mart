@@ -1,6 +1,14 @@
 version: 2
 
 sources:
+  - name: temp
+    database: temp
+    schema: temp
+    tables:
+      - name: temp_home_outage_exposure
+
+      - name: temp_home_incident_tickets
+
   - name: pldt_base
     database: pldt_base
     schema: pldt_base
@@ -85,6 +93,9 @@ sources:
       - name: home_closed_tickets_new
         freshness:
 
+      - name: home_outage_cxsurv_eswup_cares_portal
+        freshness:
+
   - name: pldt_temp
     database: pldt_temp
     schema: pldt_temp
@@ -107,12 +118,15 @@ sources:
       - name: ml_home_qos_exposure_features_temp
         freshness:
 
-      - name: physical_address_geohash_202504
+      - name: physical_address_geohash
         freshness:
 
       - name: ml_prepaid_geohash_profile
         freshness:
 
       - name: ml_prepaid_mobile_subs
+        freshness:
+
+      - name: fsg_home_network_util_stats
         freshness:
 

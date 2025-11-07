@@ -1,0 +1,6 @@
+version: 2
+
+models:
+  - name: stg_home_outage_events_cep
+    config:
+      materialized: table

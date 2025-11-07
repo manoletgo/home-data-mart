@@ -20,12 +20,21 @@ output_data as (
     , c.vas
     , c.vas_cignal
     , c.vas_cignal_ftth
+    , c.vas_cignal_ala_carte
+    , c.mesh
+    , c.vas_wifi_mesh
+    , c.vas_android_tv
+    , c.vas_famcam
+    , c.speedboost
     , a.billed_charges
     from {{ ref('stg_home_acct_wdp') }} a
     left join wdp_bundle_ref b
     on a.wired_data_plan = b.wired_data_plan
     left join (
-        select accountnumber, statement_mo, vas, vas_cignal_ftth, vas_cignal 
+        select accountnumber, statement_mo
+        , vas, vas_cignal_ftth, vas_cignal, vas_cignal_ala_carte
+        , mesh, vas_wifi_mesh, vas_android_tv, vas_famcam
+        , speedboost
         from {{ ref('stg_home_acct_vas') }}
     ) c
     on a.accountnumber = c.accountnumber

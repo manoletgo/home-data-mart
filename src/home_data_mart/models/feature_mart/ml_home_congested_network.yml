@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: ml_home_congested_network
+    config:
+      materialized: table
+    description: "Customer Features on Congested Network"
+    docs:
+      node_color: "violet"
+    

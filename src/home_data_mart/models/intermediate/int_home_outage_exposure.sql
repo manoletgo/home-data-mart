@@ -1,9 +1,14 @@
 with outage_account_map_data as (
-    select account_no
+    select cast(account_no as bigint) as account_no
     , advisory_no2 
     , txn_dt 
     from {{ source('pldt_base','rce_home_outage_cxsurv_eswup') }}
     where txn_dt is not null
+    union all
+    select account_no
+    , cast(advisory_no2 as varchar(50)) as advisory_no2
+    , txn_dt
+    from {{ ref('stg_home_outage_affected_cep') }}
 ),
 outage_stg_data as (
     select cx_advisory_ref, district, cx_zone, services_affected
