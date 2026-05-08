@@ -8,6 +8,12 @@ with billed_rev_stg_data as (
     , case when lower(component_jurisdiction) like '%speedboost%' 
             or lower(component_jurisdiction) like '%speed add-on%'
             then 1 else 0 end as speedboost
+    , case when lower(component_jurisdiction) like '%speed add-on php50%'
+            then 1 else 0 end as speedboost_50
+    , case when lower(component_jurisdiction) like '%speed add-on php100%'
+            then 1 else 0 end as speedboost_100
+    , case when lower(component_jurisdiction) like '%speed add-on php500%'
+            then 1 else 0 end as speedboost_500
     , case when lower(component_jurisdiction) like '%mesh%' then 1 else 0 end as mesh
     , case when lower(component_jurisdiction) like '%installation%' then 1 else 0 end as installation
     , case when lower(component_jurisdiction) like '%extension%' then 1 else 0 end as extension
@@ -24,6 +30,7 @@ with billed_rev_stg_data as (
             then 1 else 0 end as business_features
     , case when lower(vas_subscription) <> '' then 1 else 0 end as vas
     , case when lower(vas_subscription) like '%android_tv%' then 1 else 0 end as vas_android_tv
+    --, case when lower(vas_subscription) like '%%' then 1 else 0 end as vas
     , case when lower(vas_subscription) = 'cignal' and not lower(component_jurisdiction) like '%ftth%' then 1 else 0 end as vas_cignal
     , case when lower(vas_subscription) = 'cignal' and lower(component_jurisdiction) like '%ftth%' then 1 else 0 end as vas_cignal_ftth
     , case when lower(vas_subscription) = 'cignal_ala_carte' then 1 else 0 end as vas_cignal_ala_carte
@@ -43,6 +50,9 @@ data_out as (
     , trunc(statement_date, 'month') as statement_mo
     , sum(mrc) * 1.12 as msf
     , case when sum(speedboost) > 0 then 1 else 0 end as speedboost
+    , case when sum(speedboost_50) > 0 then 1 else 0 end as speedboost_50
+    , case when sum(speedboost_100) > 0 then 1 else 0 end as speedboost_100
+    , case when sum(speedboost_500) > 0 then 1 else 0 end as speedboost_500
     , case when sum(mesh) > 0 then 1 else 0 end as mesh
     , case when sum(installation) > 0 then 1 else 0 end as installation
     , case when sum(extension) > 0 then 1 else 0 end as extension

@@ -9,7 +9,9 @@ with incident_stg_data as (
     , last_prom_pcat_name, prom_prsc_name
     from {{ source('pldt_base', 'home_closed_tickets') }}
     union all
-	select account_number
+    select a.*
+    from
+	(select account_number
 	, compl_type as complaint_description
 	, prom_reported as incident_ticket_start_dt
 	, prom_cleared as incident_ticket_end_dt
@@ -19,7 +21,8 @@ with incident_stg_data as (
 	, case when 'OUTAGE' in PROM_PCAT_NAME then '1' else '0' end as outage_tagging
 	, PROM_PCAT_NAME as last_prom_pcat_name
 	, investigation1 || ' ; ' || investigation2 || ' ; ' || investigation3 || ' ; ' || investigation4 as prom_prsc_name 
-	from {{ source('pldt_base','home_closed_tickets_new') }} 
+    from {{ source('pldt_base','home_closed_tickets_new') }} 
+    qualify row_number() over (partition by PROM_NUMBER order by account_number nulls last)=1) a
 	--where REGEXP_SIMILAR(trim(ACCOUNT_NO), '^[0-9]+$') = 1
 ),
 incident_ref_data as (

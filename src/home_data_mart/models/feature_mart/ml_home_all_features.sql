@@ -64,6 +64,8 @@ select a.external_id
 , s.slope_conv
 , s.market_equilibrium
 , {{ get_filtered_columns('ml_home_congested_network', ['icmsaccountnumber', 'report_mo']) | trim }}
+, {{ get_filtered_columns('ml_home_last_mile_exposure_recent', ['external_id', 'statement_mo']) | trim }}
+, {{ get_filtered_columns('ml_home_outage_exposure_recent', ['external_id', 'statement_mo']) | trim }}
 from {{ ref('ml_home_subs_framework') }} a
 left join {{ ref('ml_home_clarity_so_events') }} b
 on a.external_id = b.external_id
@@ -122,3 +124,9 @@ and a.statement_mo = s.statement_mo
 left join {{ ref('ml_home_congested_network') }} t
 on a.external_id = t.icmsaccountnumber
 and a.statement_mo = t.report_mo
+left join {{ ref('ml_home_last_mile_exposure_recent') }} u
+on a.external_id = u.external_id
+and a.statement_mo = u.statement_mo
+left join {{ ref('ml_home_outage_exposure_recent') }} v
+on a.external_id = v.external_id
+and a.statement_mo = v.statement_mo
